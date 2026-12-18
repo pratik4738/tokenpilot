@@ -1,0 +1,1 @@
+export default function Terms(){return <main className="workspace"><h1>Terms of service</h1><p>TokenPilot provides illustrative estimates for planning purposes. Verify model capabilities, eligibility and current provider prices before making purchasing decisions. Meterline is fictional and its 20% capacity discount is an assignment assumption.</p></main>}

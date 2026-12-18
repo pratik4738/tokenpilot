@@ -1,0 +1,23 @@
+import {test,expect} from "@playwright/test";
+test("creates a report from a persisted workload",async({page})=>{
+ await page.goto("/");
+ await expect(page.getByRole("heading",{name:/Stop Overpaying/})).toBeVisible();
+ await page.screenshot({path:"public/images/landing.png",fullPage:true});
+ await page.getByRole("link",{name:"Analyze My AI Costs"}).click();
+ await expect(page.getByRole("heading",{name:"Analyze your workload"})).toBeVisible();
+ await page.getByRole("button",{name:/claude-sonnet-4-5-20250929/}).click();
+ const row=page.locator("article").last();
+ await row.getByLabel("Requests / month").fill("40000");
+ await row.getByLabel("Input tokens / request").fill("3000");
+ await row.getByLabel("Output tokens / request").fill("500");
+ await row.getByLabel("Repeated input %").fill("50");
+ await row.getByLabel("Batch eligible %").fill("20");
+ await page.locator("article").first().getByRole("button",{name:"Remove"}).click();
+ await page.reload();
+ await expect(page.getByLabel("Requests / month")).toHaveValue("40000");
+ await page.screenshot({path:"public/images/analyzer.png",fullPage:true});
+ await page.getByRole("button",{name:/Generate report/}).click();
+ await expect(page.getByRole("heading",{name:"Your cost outlook"})).toBeVisible({timeout:30000});
+ await page.screenshot({path:"public/images/report.png",fullPage:true});
+ await page.getByRole("button",{name:"Copy share link"}).click();
+});

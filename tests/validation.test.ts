@@ -1,0 +1,12 @@
+import {it,expect} from "vitest";
+import {requestSchema} from "../src/lib/reports";
+import {extractedSchema} from "../src/lib/intake";
+const row={id:"1",name:"Chat",model:"model",requests:10,input:100,output:20,inputPrice:2,outputPrice:4,cacheReadPrice:1,repeated:50,batch:20,batchDiscount:50};
+it("accepts complete workloads",()=>expect(requestSchema.safeParse({workloads:[row]}).success).toBe(true));
+it("rejects percentages above 100",()=>expect(requestSchema.safeParse({workloads:[{...row,batch:101}]}).success).toBe(false));
+it("rejects empty reports",()=>expect(requestSchema.safeParse({workloads:[]}).success).toBe(false));
+const extracted={provider:"OpenAI",model:"model",requests:100,input:200,output:30,task:"Chat",quality:"Good enough is fine",repeated:20,batch:0,inferred:["task"]};
+it("accepts structured intake with inferred field labels",()=>expect(extractedSchema.safeParse({workloads:[extracted]}).success).toBe(true));
+it("rejects invented numeric strings in intake",()=>expect(extractedSchema.safeParse({workloads:[{...extracted,requests:"100"}]}).success).toBe(false));
+it("permits unknown numbers for review",()=>expect(extractedSchema.safeParse({workloads:[{...extracted,input:null}]}).success).toBe(true));
+it("rejects incomplete intake structures",()=>expect(extractedSchema.safeParse({workloads:[{model:"model"}]}).success).toBe(false));

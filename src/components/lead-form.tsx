@@ -1,0 +1,7 @@
+"use client";
+import {useState} from "react";
+export default function LeadForm({id,consultation=false}:{id:string;consultation?:boolean}){
+ const [status,setStatus]=useState("");
+ return <form className="panel" onSubmit={async e=>{e.preventDefault();const form=new FormData(e.currentTarget);setStatus("Saving…");try{const res=await fetch("/api/leads",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({reportId:id,...Object.fromEntries(form.entries()),...(consultation?{role:"Consultation requested"}:{})})});const data=await res.json();if(!res.ok)throw Error(data.error);setStatus(consultation?"Consultation request saved. No call has been booked.":data.emailSent?"Report email requested successfully.":"Contact saved. Email delivery is not configured or was unavailable.");}catch{setStatus("Could not save your contact. Please try again.");}}}>
+ <h2>{consultation?"Request a consultation":"Save a copy by email"}</h2><div className="fields">{[["email","Email","email"],["company","Company (optional)","text"],...(consultation?[]:[["role","Role (optional)","text"]]),["spendBand","Monthly spend band (optional)","text"]].map(([name,label,type])=><div className="field" key={name}><label htmlFor={name}>{label}</label><input id={name} name={name} type={type} required={name==="email"}/></div>)}</div><p><button type="submit">{consultation?"Submit consultation request":"Save report contact"}</button></p><p role="status">{status}</p></form>
+}
